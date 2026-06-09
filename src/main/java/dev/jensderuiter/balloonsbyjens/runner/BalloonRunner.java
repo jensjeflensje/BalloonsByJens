@@ -1,5 +1,6 @@
 package dev.jensderuiter.balloonsbyjens.runner;
 
+import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Chicken;
@@ -18,6 +19,8 @@ public class BalloonRunner extends BukkitRunnable {
     public Player player;
     public ItemStack head;
     private ArmorStand armorStand;
+
+    @Getter
     private Chicken chicken;
     private Location playerLocation;
     public Location moveLocation;
@@ -28,13 +31,12 @@ public class BalloonRunner extends BukkitRunnable {
     public BalloonRunner(Player player, ItemStack head) {
         this.player = player;
         this.head = head;
+
+        initBalloon();
     }
 
     @Override
     public void run() {
-        if (this.armorStand == null) {
-            initBalloon();
-        }
 
         Location location = player.getLocation();
         location.setYaw(this.playerLocation.getYaw());
@@ -94,10 +96,10 @@ public class BalloonRunner extends BukkitRunnable {
         this.armorStand.getEquipment().setHelmet(this.head);
 
         this.chicken = playerLocation.getWorld().spawn(playerLocation, Chicken.class);
-        this.chicken.setInvulnerable(true);
+        this.chicken.setInvulnerable(false);
         this.chicken.setInvisible(true);
         this.chicken.setSilent(true);
-        this.chicken.setBaby();
+        this.chicken.setAdult();
 
         this.chicken.setLeashHolder(this.player);
     }

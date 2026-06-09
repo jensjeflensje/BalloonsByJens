@@ -29,6 +29,7 @@ public class Utils {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, Integer.MAX_VALUE, 0, false, false, false));
                     balloonRunner.runTaskTimer(BalloonsPlugin.getInstance(), 0, 1);
                     BalloonsPlugin.playerBalloons.put(player, balloonRunner);
+                    BalloonsPlugin.hitBoxMap.put(balloonRunner.getChicken().getEntityId(), balloonRunner);
                 }
             }
         }.runTaskLater(BalloonsPlugin.getInstance(), 1);

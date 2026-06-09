@@ -10,6 +10,7 @@ import java.util.HashMap;
 public final class BalloonsPlugin extends JavaPlugin {
 
     public static HashMap<Player, BalloonRunner> playerBalloons = new HashMap<>();
+    public static HashMap<Integer, BalloonRunner> hitBoxMap = new HashMap<>();
     private static BalloonsPlugin instance;
 
     @Override
@@ -20,6 +21,7 @@ public final class BalloonsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new OnLeave(), this);
         getServer().getPluginManager().registerEvents(new OnPickup(), this);
         getServer().getPluginManager().registerEvents(new OnInventoryChange(), this);
+        getServer().getPluginManager().registerEvents(new OnBalloonPop(), this);
     }
 
     @Override
