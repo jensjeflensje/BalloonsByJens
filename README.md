@@ -13,4 +13,4 @@ Cool balloons inside your Minecraft server!
 3. Enjoy your balloon!
 
 ## Disclaimer
-This plugin is made for spigot 1.18.2 and up :)
+This plugin is made for spigot 1.21 and up :)

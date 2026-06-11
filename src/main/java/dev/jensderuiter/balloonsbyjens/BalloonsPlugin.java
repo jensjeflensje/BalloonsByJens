@@ -30,6 +30,8 @@ public final class BalloonsPlugin extends JavaPlugin {
             runner.destroy();
             runner.cancel();
         }
+        playerBalloons.clear();
+        hitBoxMap.clear();
     }
 
     public static BalloonsPlugin getInstance() {

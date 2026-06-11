@@ -6,7 +6,7 @@ import dev.jensderuiter.balloonsbyjens.util.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.Chicken;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -17,9 +17,9 @@ public class OnBalloonPop implements Listener {
     @EventHandler
     public void onBalloonPop(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player)) return;
-        if (!(event.getEntity() instanceof Chicken)) return;
+        if (!(event.getEntity() instanceof Interaction)) return;
         Player player = (Player) event.getDamager();
-        Chicken victim = (Chicken) event.getEntity();
+        Interaction victim = (Interaction) event.getEntity();
         if (player.getInventory().getItemInMainHand().getType() != Material.ARROW) return;
 
         BalloonRunner balloonRunner = BalloonsPlugin.hitBoxMap.get(victim.getEntityId());

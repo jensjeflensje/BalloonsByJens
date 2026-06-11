@@ -2,6 +2,7 @@ package dev.jensderuiter.balloonsbyjens.util;
 
 import dev.jensderuiter.balloonsbyjens.BalloonsPlugin;
 import dev.jensderuiter.balloonsbyjens.runner.BalloonRunner;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
@@ -29,7 +30,7 @@ public class Utils {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, Integer.MAX_VALUE, 0, false, false, false));
                     balloonRunner.runTaskTimer(BalloonsPlugin.getInstance(), 0, 1);
                     BalloonsPlugin.playerBalloons.put(player, balloonRunner);
-                    BalloonsPlugin.hitBoxMap.put(balloonRunner.getChicken().getEntityId(), balloonRunner);
+                    BalloonsPlugin.hitBoxMap.put(balloonRunner.getInteraction().getEntityId(), balloonRunner);
                 }
             }
         }.runTaskLater(BalloonsPlugin.getInstance(), 1);
@@ -37,7 +38,9 @@ public class Utils {
 
     public static void removeBalloon(BalloonRunner runner) {
         if (runner != null) {
-            runner.moveLocation.getWorld().spawnParticle(Particle.CLOUD, runner.moveLocation, 5, 0, 0 ,0, 0.1);
+            Location popLocation = runner.getPopLocation();
+            popLocation.getWorld().spawnParticle(Particle.CLOUD, popLocation, 5, 0, 0 ,0, 0.1);
+            BalloonsPlugin.hitBoxMap.remove(runner.getInteraction().getEntityId());
             runner.destroy();
             runner.cancel();
             runner.player.removePotionEffect(PotionEffectType.SLOW_FALLING);
