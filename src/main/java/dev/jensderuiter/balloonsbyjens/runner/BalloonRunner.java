@@ -1,8 +1,10 @@
 package dev.jensderuiter.balloonsbyjens.runner;
 
 import dev.jensderuiter.balloonsbyjens.BalloonsPlugin;
+import dev.jensderuiter.balloonsbyjens.util.Utils;
 import lombok.Getter;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Allay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Interaction;
@@ -11,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -48,11 +51,27 @@ public class BalloonRunner extends BukkitRunnable {
     private float targetYaw = 0;
     private float lastMoveYaw = 0;
 
+    // Optional decorative particle effect carried on the balloon item (PDC "balloonsbyjens:effect",
+    // set by whatever hands out the balloon, e.g. the lobby's Balloon man, from the balloons table).
+    private static final NamespacedKey EFFECT_KEY = NamespacedKey.fromString("balloonsbyjens:effect");
+    private Utils.ParticleEffect effect;
+    private int effectTick = 0;
+
     public BalloonRunner(Player player, ItemStack head) {
         this.player = player;
         this.head = head;
+        this.effect = resolveEffect(head);
 
         initBalloon();
+    }
+
+    /** The particle effect this balloon item carries, or null for a plain balloon. */
+    private static Utils.ParticleEffect resolveEffect(ItemStack head) {
+        if (head == null || EFFECT_KEY == null) return null;
+        ItemMeta meta = head.getItemMeta();
+        if (meta == null) return null;
+        String name = meta.getPersistentDataContainer().get(EFFECT_KEY, PersistentDataType.STRING);
+        return Utils.particleFor(name);
     }
 
     @Override
@@ -127,6 +146,23 @@ public class BalloonRunner extends BukkitRunnable {
         moveLocation.setYaw(currentYaw);
         moveLocation.setPitch(0);
         teleport(moveLocation);
+
+        // Decorative effect particles around the balloon head, throttled to keep the volume sane.
+        if (effect != null && effectTick++ % 8 == 0 && moveLocation.getWorld() != null) {
+            Location at = moveLocation.clone().add(0, VISUAL_Y, 0);
+            try {
+                if (effect.data != null) {
+                    at.getWorld().spawnParticle(effect.particle, at, 3, 0.2, 0.25, 0.2, 0.0, effect.data);
+                } else {
+                    at.getWorld().spawnParticle(effect.particle, at, 3, 0.2, 0.25, 0.2, 0.0);
+                }
+            } catch (Exception e) {
+                // A particle needing extra data we don't supply would throw every tick: warn once + disable.
+                BalloonsPlugin.getInstance().getLogger().warning(
+                        "Disabling balloon effect particle " + effect.particle + ": " + e.getMessage());
+                effect = null;
+            }
+        }
     }
 
     // Wrap an angle to (-180, 180] so easing always takes the short way around
